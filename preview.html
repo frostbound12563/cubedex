@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview - Cubedex</title>
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Courier New", monospace;
+    background: #111214;
+    color: #e6e6e6;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #1b1c20;
+    padding: 10px 24px;
+    border-bottom: 3px solid #5b8c3a;
+  }
+  header img.logo {
+    height: 44px;
+    image-rendering: pixelated;
+  }
+  header form {
+    flex: 1;
+    display: flex;
+    min-width: 220px;
+    max-width: 520px;
+  }
+  header input {
+    flex: 1;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    background: #26282e;
+    color: #fff;
+    border: 2px solid #000;
+  }
+  header button {
+    padding: 10px 16px;
+    font-family: inherit;
+    font-weight: bold;
+    background: #5b8c3a;
+    color: #fff;
+    border: 2px solid #000;
+    cursor: pointer;
+  }
+  header button:hover { background: #7bb54f; }
+  header a.link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  header a.link:hover { color: #9be86b; }
+  main {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: #1b1c20;
+    border: 2px solid #26282e;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .panel h3 {
+    margin: 0 0 10px;
+    color: #9be86b;
+    border-bottom: 2px solid #26282e;
+    padding-bottom: 6px;
+  }
+  .viewer {
+    padding: 0;
+    text-align: center;
+  }
+  .viewer canvas {
+    display: block;
+    width: 100%;
+    background: radial-gradient(#2f333c, #17181c);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px;
+    justify-content: center;
+    border-top: 2px solid #26282e;
+  }
+  .controls button, .actions a {
+    padding: 8px 12px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.9rem;
+    background: #26282e;
+    color: #fff;
+    border: 2px solid #000;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .controls button:hover, .actions a:hover { background: #3a3d46; }
+  .controls button.on { background: #5b8c3a; }
+  .name {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0;
+    word-break: break-all;
+  }
+  .tag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 10px;
+    background: #ffd75e;
+    color: #000;
+    font-weight: bold;
+    font-size: 0.8rem;
+  }
+  .rows div {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #26282e;
+  }
+  .rows div span:first-child { color: #8a8f99; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #msg {
+    color: #ffd75e;
+    min-height: 1.3em;
+    padding: 0 12px 10px;
+    font-size: 0.85rem;
+  }
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #6f747d;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="http://frostbound12563.github.io/cubedex/main.html"><img class="logo" src="Title.png" alt="Cubedex"></a>
+  <form action="http://frostbound12563.github.io/cubedex/results.html" method="get">
+    <input name="q" type="text" placeholder="Search..." autocomplete="off" required>
+    <button type="submit">Search</button>
+  </form>
+  <a class="link" href="http://frostbound12563.github.io/cubedex/main.html">Home</a>
+</header>
+
+<main>
+  <div>
+    <div class="panel viewer">
+      <canvas id="skinCanvas"></canvas>
+      <div id="msg"></div>
+      <div class="controls">
+        <button id="bIdle" class="on">Idle</button>
+        <button id="bWalk">Walk</button>
+        <button id="bRun">Run</button>
+        <button id="bSpin" class="on">Spin</button>
+        <button id="bElytra">Elytra</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h1 class="name" id="pName">Player</h1>
+      <span class="tag" id="pType">PLAYER</span>
+    </div>
+
+    <div class="panel">
+      <h3>Details</h3>
+      <div class="rows">
+        <div><span>UUID</span><span id="rUuid">--</span></div>
+        <div><span>Views</span><span id="rViews">--</span></div>
+        <div><span>Ranking</span><span id="rRank">--</span></div>
+        <div><span>Last updated</span><span id="rUpdated">--</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Actions</h3>
+      <div class="actions">
+        <a id="aDownload" href="#">Download skin</a>
+        <a id="aCopy" href="#">Copy name</a>
+        <a href="http://frostbound12563.github.io/cubedex/results.html?q=">Back to results</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Cubedex is an unofficial fan project and is not affiliated with Mojang or Microsoft.
+</footer>
+
+<script>
+  var params = new URLSearchParams(window.location.search);
+  var q = (params.get("q") || "Notch").trim();
+  var type = (params.get("type") || "player").toLowerCase();
+
+  document.getElementById("pName").textContent = q;
+  document.getElementById("pType").textContent = type.toUpperCase();
+  document.title = q + " - Cubedex";
+
+  var isCape = type === "cape";
+  var skinUrl = isCape ? "https://mc-heads.net/skin/Steve" : "https://mc-heads.net/skin/" + encodeURIComponent(q);
+  var capeUrl = isCape ? "capes/" + q + ".png" : null;
+
+  document.getElementById("aDownload").href = isCape ? capeUrl : "https://mc-heads.net/download/" + encodeURIComponent(q);
+  document.getElementById("aDownload").textContent = isCape ? "Download cape" : "Download skin";
+  document.getElementById("aCopy").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (navigator.clipboard) { navigator.clipboard.writeText(q); }
+    this.textContent = "Copied!";
+  });
+
+  var canvas = document.getElementById("skinCanvas");
+  var msg = document.getElementById("msg");
+  var viewer = null;
+
+  try {
+    viewer = new skinview3d.SkinViewer({
+      canvas: canvas,
+      width: 380,
+      height: 520,
+      skin: skinUrl
+    });
+    viewer.fov = 40;
+    viewer.zoom = 0.9;
+    viewer.autoRotate = true;
+    viewer.autoRotateSpeed = 0.6;
+    viewer.animation = new skinview3d.IdleAnimation();
+    if (isCape) {
+      viewer.loadCape(capeUrl).catch(function () {
+        msg.textContent = "Cape texture not found. Add capes/" + q + ".png";
+      });
+    }
+  } catch (err) {
+    msg.textContent = "The 3D viewer could not load.";
+  }
+
+  function setActive(id) {
+    ["bIdle", "bWalk", "bRun"].forEach(function (b) {
+      document.getElementById(b).className = b === id ? "on" : "";
+    });
+  }
+
+  function setAnim(id, Anim) {
+    if (!viewer) { return; }
+    viewer.animation = new Anim();
+    setActive(id);
+  }
+
+  document.getElementById("bIdle").onclick = function () { setAnim("bIdle", skinview3d.IdleAnimation); };
+  document.getElementById("bWalk").onclick = function () { setAnim("bWalk", skinview3d.WalkingAnimation); };
+  document.getElementById("bRun").onclick = function () { setAnim("bRun", skinview3d.RunningAnimation); };
+
+  document.getElementById("bSpin").onclick = function () {
+    if (!viewer) { return; }
+    viewer.autoRotate = !viewer.autoRotate;
+    this.className = viewer.autoRotate ? "on" : "";
+  };
+
+  var elytraOn = false;
+  document.getElementById("bElytra").onclick = function () {
+    if (!viewer) { return; }
+    elytraOn = !elytraOn;
+    this.className = elytraOn ? "on" : "";
+    if (capeUrl) {
+      viewer.loadCape(capeUrl, { backEquipment: elytraOn ? "elytra" : "cape" }).catch(function () {
+        msg.textContent = "Cape texture not found.";
+      });
+    } else {
+      msg.textContent = "Elytra needs a cape texture to show.";
+    }
+  };
+</script>
+
+</body>
+</html>
