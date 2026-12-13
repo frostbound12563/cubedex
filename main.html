@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cubedex</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Courier New", monospace;
+    background: #17181c;
+    color: #f2f2f2;
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    background: #25272e;
+    padding: 12px;
+    border-bottom: 4px solid #5b8c3a;
+  }
+  nav a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  nav a:hover { color: #9be86b; }
+  .hero {
+    text-align: center;
+    padding: 50px 20px;
+    background: linear-gradient(#1f3a52, #17181c);
+  }
+  .hero img {
+    max-width: min(600px, 90%);
+    height: auto;
+    image-rendering: pixelated;
+  }
+  form {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+  input {
+    width: min(420px, 90%);
+    padding: 14px;
+    font-family: inherit;
+    font-size: 1.1rem;
+    border: 4px solid #000;
+    background: #2f323b;
+    color: #fff;
+  }
+  button {
+    padding: 14px 24px;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: bold;
+    background: #5b8c3a;
+    color: #fff;
+    border: 4px solid #000;
+    cursor: pointer;
+  }
+  button:hover { background: #7bb54f; }
+  section {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  h2 {
+    color: #9be86b;
+    border-bottom: 4px solid #5b8c3a;
+    padding-bottom: 6px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: #25272e;
+    border: 4px solid #000;
+    padding: 14px;
+    text-align: center;
+    color: #fff;
+    text-decoration: none;
+  }
+  .card:hover { border-color: #9be86b; }
+  .card img {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+  }
+  .card span {
+    display: block;
+    margin-top: 8px;
+    font-weight: bold;
+  }
+  .card small {
+    display: block;
+    color: #8a8f99;
+  }
+  footer {
+    text-align: center;
+    padding: 30px;
+    background: #0e0f12;
+    color: #8a8f99;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="http://frostbound12563.github.io/cubedex/main.html">Home</a>
+  <a href="http://frostbound12563.github.io/cubedex/preview.html?q=Notch&type=player">Preview</a>
+  <a href="http://frostbound12563.github.io/cubedex/results.html?q=">Browse</a>
+</nav>
+
+<div class="hero">
+  <img src="Title.png" alt="Cubedex">
+  <form id="searchForm" action="http://frostbound12563.github.io/cubedex/results.html" method="get">
+    <input id="searchInput" name="q" type="text" placeholder="Search players, skins, or capes..." autocomplete="off" required>
+    <button type="submit">Search</button>
+  </form>
+</div>
+
+<section>
+  <h2>Featured Players</h2>
+  <div class="cards" id="players"></div>
+</section>
+
+<section>
+  <h2>Featured Skins</h2>
+  <div class="cards" id="skins"></div>
+</section>
+
+<section>
+  <h2>Featured Capes</h2>
+  <div class="cards" id="capes"></div>
+</section>
+
+<footer>
+  Cubedex is an unofficial fan project and is not affiliated with Mojang or Microsoft.
+</footer>
+
+<script>
+  var PREVIEW = "http://frostbound12563.github.io/cubedex/preview.html";
+
+  var players = ["Notch", "jeb_", "Dinnerbone", "Grumm", "Technoblade", "Dream"];
+  var skins = ["Steve", "Alex", "Herobrine", "Dream", "Technoblade", "Notch"];
+  var capes = ["Migrator", "Vanilla", "Mojang", "Minecon 2016", "Cherry Blossom", "Pan"];
+
+  function buildCards(boxId, names, type, labelText) {
+    var box = document.getElementById(boxId);
+    names.forEach(function (name) {
+      var a = document.createElement("a");
+      a.className = "card";
+      a.href = PREVIEW + "?q=" + encodeURIComponent(name) + "&type=" + type;
+      var img = document.createElement("img");
+      img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(name) + "/96";
+      img.alt = name;
+      var title = document.createElement("span");
+      title.textContent = name;
+      var small = document.createElement("small");
+      small.textContent = labelText;
+      a.appendChild(img);
+      a.appendChild(title);
+      a.appendChild(small);
+      box.appendChild(a);
+    });
+  }
+
+  buildCards("players", players, "player", "Player");
+  buildCards("skins", skins, "skin", "Skin");
+  buildCards("capes", capes, "cape", "Cape");
+</script>
+
+</body>
+</html>
