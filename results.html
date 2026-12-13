@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results - Cubedex</title>
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Courier New", monospace;
+    background: #111214;
+    color: #e6e6e6;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #1b1c20;
+    padding: 10px 24px;
+    border-bottom: 3px solid #5b8c3a;
+  }
+  header img.logo {
+    height: 44px;
+    image-rendering: pixelated;
+  }
+  header form {
+    flex: 1;
+    display: flex;
+    min-width: 220px;
+    max-width: 520px;
+  }
+  header input {
+    flex: 1;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    background: #26282e;
+    color: #fff;
+    border: 2px solid #000;
+  }
+  header button {
+    padding: 10px 16px;
+    font-family: inherit;
+    font-weight: bold;
+    background: #5b8c3a;
+    color: #fff;
+    border: 2px solid #000;
+    cursor: pointer;
+  }
+  header button:hover { background: #7bb54f; }
+  header a.link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  header a.link:hover { color: #9be86b; }
+  main {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 20px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  .sub {
+    color: #8a8f99;
+    margin-bottom: 16px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #26282e;
+  }
+  .tabs a {
+    padding: 10px 18px;
+    color: #b8c0cc;
+    text-decoration: none;
+    font-weight: bold;
+    border: 2px solid transparent;
+    border-bottom: none;
+  }
+  .tabs a.active {
+    background: #1b1c20;
+    color: #9be86b;
+    border-color: #26282e;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    display: block;
+    background: #1b1c20;
+    border: 2px solid #26282e;
+    text-decoration: none;
+    color: #fff;
+    text-align: center;
+    padding-bottom: 12px;
+  }
+  .card:hover { border-color: #9be86b; }
+  .card.exact { border-color: #ffd75e; }
+  .card canvas {
+    display: block;
+    margin: 0 auto;
+    background: radial-gradient(#2b2e36, #1b1c20);
+    width: 100%;
+    height: 260px;
+  }
+  .card .name {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+  .card .meta {
+    display: block;
+    margin-top: 4px;
+    color: #8a8f99;
+    font-size: 0.85rem;
+  }
+  .badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    background: #ffd75e;
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+  .note {
+    padding: 30px;
+    text-align: center;
+    background: #1b1c20;
+    border: 2px solid #26282e;
+    color: #b8c0cc;
+  }
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #6f747d;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="http://frostbound12563.github.io/cubedex/main.html"><img class="logo" src="Title.png" alt="Cubedex"></a>
+  <form action="http://frostbound12563.github.io/cubedex/results.html" method="get">
+    <input id="qInput" name="q" type="text" placeholder="Search..." autocomplete="off" required>
+    <button type="submit">Search</button>
+  </form>
+  <a class="link" href="http://frostbound12563.github.io/cubedex/main.html">Home</a>
+</header>
+
+<main>
+  <h1 id="title">Results</h1>
+  <div class="sub" id="sub"></div>
+
+  <div class="tabs">
+    <a id="tabPlayer" href="#">Players</a>
+    <a id="tabSkin" href="#">Skins</a>
+    <a id="tabCape" href="#">Capes</a>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<footer>
+  Cubedex is an unofficial fan project and is not affiliated with Mojang or Microsoft.
+</footer>
+
+<script>
+  var BASE = "http://frostbound12563.github.io/cubedex/";
+  var params = new URLSearchParams(window.location.search);
+  var q = (params.get("q") || "").trim();
+  var type = params.get("type") || "player";
+  var MAX_CARDS = 12;
+
+  var known = [
+    "Notch", "jeb_", "Dinnerbone", "Grumm", "Technoblade", "Dream",
+    "Steve", "Alex", "Herobrine", "Skeppy", "GeorgeNotFound", "Sapnap",
+    "TommyInnit", "Tubbo", "Ranboo", "Philza", "Wilbur", "Fundy"
+  ];
+
+  document.getElementById("qInput").value = q;
+  document.getElementById("tabPlayer").href = BASE + "results.html?q=" + encodeURIComponent(q) + "&type=player";
+  document.getElementById("tabSkin").href = BASE + "results.html?q=" + encodeURIComponent(q) + "&type=skin";
+  document.getElementById("tabCape").href = BASE + "results.html?q=" + encodeURIComponent(q) + "&type=cape";
+  document.getElementById("tab" + type.charAt(0).toUpperCase() + type.slice(1)).className = "active";
+
+  function buildList() {
+    var lower = q.toLowerCase();
+    var list = [];
+    if (/^[A-Za-z0-9_]{3,16}$/.test(q)) { list.push(q); }
+    known.forEach(function (n) {
+      if (n.toLowerCase().indexOf(lower) !== -1 && list.map(function (x) { return x.toLowerCase(); }).indexOf(n.toLowerCase()) === -1) {
+        list.push(n);
+      }
+    });
+    if (!q) { list = known.slice(); }
+    return list.slice(0, MAX_CARDS);
+  }
+
+  function makeCard(name, isExact) {
+    var a = document.createElement("a");
+    a.className = "card" + (isExact ? " exact" : "");
+    a.href = BASE + "preview.html?q=" + encodeURIComponent(name) + "&type=" + type;
+
+    var canvas = document.createElement("canvas");
+    a.appendChild(canvas);
+
+    var nameEl = document.createElement("span");
+    nameEl.className = "name";
+    nameEl.textContent = name;
+    a.appendChild(nameEl);
+
+    var meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = "Java Edition player";
+    a.appendChild(meta);
+
+    if (isExact) {
+      var badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = "EXACT MATCH";
+      a.appendChild(badge);
+    }
+
+    return { el: a, canvas: canvas, name: name };
+  }
+
+  function start3D(card) {
+    try {
+      var viewer = new skinview3d.SkinViewer({
+        canvas: card.canvas,
+        width: 190,
+        height: 260,
+        skin: "https://mc-heads.net/skin/" + encodeURIComponent(card.name)
+      });
+      viewer.fov = 40;
+      viewer.zoom = 0.85;
+      viewer.autoRotate = true;
+      viewer.autoRotateSpeed = 0.8;
+      viewer.animation = new skinview3d.IdleAnimation();
+    } catch (err) {
+      card.canvas.style.height = "260px";
+    }
+  }
+
+  function render() {
+    var out = document.getElementById("out");
+    document.getElementById("title").textContent = q ? 'Results for "' + q + '"' : "All players";
+
+    if (type !== "player") {
+      document.getElementById("sub").textContent = "";
+      var note = document.createElement("div");
+      note.className = "note";
+      note.textContent = "The " + type + " tab is coming soon.";
+      out.appendChild(note);
+      return;
+    }
+
+    var names = buildList();
+    document.getElementById("sub").textContent = names.length + " player" + (names.length === 1 ? "" : "s") + " shown";
+
+    if (!names.length) {
+      var empty = document.createElement("div");
+      empty.className = "note";
+      empty.textContent = "No players found. Try a full username.";
+      out.appendChild(empty);
+      return;
+    }
+
+    var grid = document.createElement("div");
+    grid.className = "grid";
+    out.appendChild(grid);
+
+    var cards = names.map(function (n, i) {
+      var c = makeCard(n, i === 0 && q && n.toLowerCase() === q.toLowerCase());
+      grid.appendChild(c.el);
+      return c;
+    });
+
+    cards.forEach(start3D);
+  }
+
+  render();
+</script>
+
+</body>
+</html>
